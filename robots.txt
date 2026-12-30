@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nienieboom.funkygod.vip/sitemap.xml
