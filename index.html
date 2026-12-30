@@ -892,7 +892,8 @@ function onDown(e) {
   navigator.vibrate?.(8);
   fx.onSquish({ poke: 0.45, pinch: 0.7, palm: 0.9 }[tool] || 0.5, hit.point);   // 粒子迸发；连捏 10 下自动彩带
   const snd = TOYS[toyName].sound;
-  fluid || snd === 'gel' ? sfx.slimePress() : TOYS[toyName].wax || snd === 'crisp' || snd === 'fizz' || snd === 'sponge' ? sfx.wake() : sfx.press();          // 黏土按下去没声音，声音都来自蜡壳开裂
+  fluid || snd === 'gel' ? sfx.slimePress() : TOYS[toyName].wax || snd === 'crisp' || snd === 'fizz' || snd === 'sponge' ? sfx.wake() : sfx.press();
+  if (snd === 'fizz') sfx.fizz(220, 0.09, false);          // 黏土按下去没声音，声音都来自蜡壳开裂
 }
 function onMove(e) {
   const touch = touches.get(e.pointerId);
@@ -911,6 +912,7 @@ function onUp(e) {
   fx.onRelease(releaseStrength, touch.peakPoint || touch.anchor);       // 松手挤压波纹：强度/位置跟随真实峰值形变
   if (!touches.size) { controls.enabled = true; canvas.style.cursor = 'grab'; }
   TOYS[toyName].fluid || TOYS[toyName].sound === 'gel' ? sfx.slimeRelease() : TOYS[toyName].sound === 'sponge' ? sfx.slimeRelease() : TOYS[toyName].wax || TOYS[toyName].sound === 'crisp' || TOYS[toyName].sound === 'fizz' ? 0 : sfx.release();
+  if (TOYS[toyName].sound === 'fizz') sfx.fizz(150, 0.1, false);
 }
 canvas.addEventListener('pointermove', onMove);
 canvas.addEventListener('pointerup', onUp);
@@ -1099,6 +1101,7 @@ const sfx = (() => {
   };
 })();
 
+window.__nieSfx = sfx;
 // 浏览器要等用户碰一下页面才允许出声，而且启动音频要一点时间。以前是第一次捏的时候才启动，那一下常常就没声音。
 // 现在：只要碰到页面（在首页点卡片的那一下就算），立刻启动；切回这个标签页时也重新唤醒一次。
 // 手机上切去别的 app 再回来，系统会把这个页面的音频掐掉，而且常常是“看起来还在运行、其实已经没声音了”，光叫它继续是叫不醒的。
